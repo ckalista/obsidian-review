@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Review in Obsidian</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { display: grid; place-items: center; min-height: 100dvh; margin: 0 1.25rem; }
+    main { text-align: center; }
+    a { padding: .75rem 1.1rem; border-radius: .4rem; background: #603baf; color: white; text-decoration: none; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: .35rem; }
+    a:not([hidden]) { display: inline-block; }
+  </style>
+</head>
+<body>
+  <main>
+    <a id="open" hidden>Open review in Obsidian</a>
+    <p id="missing" hidden>This link is missing a vault, GitHub repository, or commit.</p>
+    <noscript>Enable JavaScript to open this review in Obsidian.</noscript>
+  </main>
+  <script>
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const vault = params.get('vault');
+    const repo = params.get('repo');
+    const commit = params.get('commit');
+    if (!vault || !/^[\w.-]+\/[\w.-]+$/.test(repo ?? '') || !/^[a-f\d]{7,40}$/i.test(commit ?? '')) {
+      document.getElementById('missing').hidden = false;
+    } else {
+      const query = new URLSearchParams({ vault, repo, commit });
+      for (const key of ['groups', 'file']) {
+        if (params.has(key)) query.set(key, params.get(key));
+      }
+      const uri = `obsidian://lifeos-changes?${query}`;
+      const link = document.getElementById('open');
+      link.href = uri;
+      link.hidden = false;
+      window.location.assign(uri);
+    }
+  </script>
+</body>
+</html>
